@@ -2,7 +2,7 @@
 set -euo pipefail
 APP_DIR="${FELICITY_APP_DIR:-$HOME/Applications}"
 APP="$APP_DIR/Felicity.AppImage"
-BASE="https://raw.githubusercontent.com/${FELICITY_REPO:-Wanjohimoses26/Wanjohimoses26.github.io}/main/felicity"
+BASE="https://raw.githubusercontent.com/${FELICITY_REPO:-Wanjohimoses26/Felicity}/main/felicity"
 
 help_text() {
   cat <<'EOF'

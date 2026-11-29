@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Felicity one-line installer for macOS and Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Wanjohimoses26.github.io/main/felicity/get.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felicity/get.sh | bash
 #
 # macOS: downloads the latest release's DMG for this Mac's chip, puts Felicity.app in /Applications (or
 # ~/Applications when /Applications isn't writable) and opens it. Files curl downloads carry no Gatekeeper
@@ -16,7 +16,7 @@
 #
 # Environment:
 #   FELICITY_VERSION    same as --version
-#   FELICITY_REPO     GitHub owner/repo to download from (default Wanjohimoses26/Wanjohimoses26.github.io)
+#   FELICITY_REPO     GitHub owner/repo to download from (default Wanjohimoses26/Felicity)
 #   FELICITY_URL        exact file URL to install instead (file:// works; used for testing)
 #   FELICITY_APP_DIR    folder to install into (default /Applications on macOS, ~/Applications on Linux)
 #
@@ -130,7 +130,7 @@ EOF
 
 main() {
   local version="${FELICITY_VERSION:-}" open=1
-  local repo="${FELICITY_REPO:-Wanjohimoses26/Wanjohimoses26.github.io}"
+  local repo="${FELICITY_REPO:-Wanjohimoses26/Felicity}"
 
   while [ $# -gt 0 ]; do
     case "$1" in

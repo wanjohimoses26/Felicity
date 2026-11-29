@@ -13,7 +13,7 @@
 # and createUpdaterArtifacts on, each build also uploads a signed update bundle and the manifest job writes latest.json;
 # without them there's no latest.json.
 #
-# Asset names are stable (no version in them) so https://github.com/Wanjohimoses26/Wanjohimoses26.github.io/releases/latest/download/<name>
+# Asset names are stable (no version in them) so https://github.com/Wanjohimoses26/Felicity/releases/latest/download/<name>
 # always points at the newest published release. get.sh and get.ps1 download these names:
 #   Felicity-macos-arm64.dmg  Felicity-macos-x64.dmg  Felicity-windows-x64-setup.exe
 #   Felicity-linux-x64.AppImage  Felicity-linux-x64.deb  Felicity-linux-x64.rpm

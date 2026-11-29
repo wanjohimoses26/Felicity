@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Felicity updater. Safe to run directly or through:
-# curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Wanjohimoses26.github.io/main/felicity/update.sh | bash
+# curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felicity/update.sh | bash
 set -euo pipefail
-REPO="${FELICITY_REPO:-Wanjohimoses26/Wanjohimoses26.github.io}"
+REPO="${FELICITY_REPO:-Wanjohimoses26/Felicity}"
 BASE="https://raw.githubusercontent.com/${REPO}/main/felicity"
 printf '[1/3] Checking for the newest Felicity…\n'
 command -v curl >/dev/null 2>&1 || { echo 'Please install curl, then try again.' >&2; exit 69; }

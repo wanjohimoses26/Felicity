@@ -9,7 +9,7 @@ The full source is in [`felicity/`](felicity/). This repository keeps the existi
 Supported first: 64-bit Linux desktops. Open a terminal and paste this one line:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Wanjohimoses26.github.io/main/felicity/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felicity/get.sh | bash
 ```
 
 The installer shows numbered progress steps, installs to `~/Applications/Felicity.AppImage`, adds Felicity to your app menu, and starts it when a desktop session is available. It does not need `sudo`.
@@ -21,7 +21,7 @@ If your system says that AppImages need FUSE 2, install the package named `libfu
 After installation, update to the newest release with:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Wanjohimoses26.github.io/main/felicity/update.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felicity/update.sh | bash
 ```
 
 You can also use the local command when it is available:

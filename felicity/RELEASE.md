@@ -24,7 +24,7 @@ The one-line installer downloads the latest **published GitHub release**. A comm
 7. Test the public Linux installer:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Wanjohimoses26.github.io/main/felicity/get.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felicity/get.sh | bash
    ```
 
 The workflow uses stable asset names such as `Felicity-linux-x64.AppImage`, so the installer always points at the newest published release. Linux is currently the primary target; actual microphone, speaker, Wayland, keyring, and AppImage behavior should still be checked on a representative desktop before calling a release production-ready.
