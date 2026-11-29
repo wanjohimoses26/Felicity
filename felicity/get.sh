@@ -64,12 +64,14 @@ install_macos() {
   fi
 
   # Quit a running copy first so the new one replaces it cleanly.
+  osascript -e 'tell application id "com.erictech.felicity" to quit' >/dev/null 2>&1 || true
   osascript -e 'tell application id "com.erictech.jarvis" to quit' >/dev/null 2>&1 || true
   # The menu bar app keeps running after that quit, so the old version would stay in memory: end it and its helpers
   # (the Node sidecar leads its own process group and outlives it otherwise), waiting up to 5 s.
-  pkill -f '/Jarvis\.app/Contents/MacOS/' >/dev/null 2>&1 || true
-  for _ in 1 2 3 4 5; do pgrep -f '/Jarvis\.app/Contents/MacOS/' >/dev/null 2>&1 || break; sleep 1; done
+  pkill -f '/(Felicity|Jarvis)\.app/Contents/MacOS/' >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5; do pgrep -f '/(Felicity|Jarvis)\.app/Contents/MacOS/' >/dev/null 2>&1 || break; sleep 1; done
 
+  step 4 "Putting Felicity on your Mac"
   say "-> installing to $dest/Felicity.app"
   rm -rf "$dest/Felicity.app"
   ditto "$app" "$dest/Felicity.app" || { hdiutil detach -quiet "$mnt" || true; die "couldn't copy Felicity.app to $dest."; }
@@ -78,6 +80,7 @@ install_macos() {
   xattr -dr com.apple.quarantine "$dest/Felicity.app" 2>/dev/null || true
 
   if [ "$open" -eq 1 ]; then open "$dest/Felicity.app"; fi
+  step 5 "All done"
   say "Felicity is installed in $dest/Felicity.app"
 }
 
@@ -171,7 +174,7 @@ main() {
   trap "hdiutil detach -quiet '$tmp/mnt' >/dev/null 2>&1 || true; rm -rf '$tmp'" EXIT INT TERM
 
   step 1 "Checking your computer"
-  say "Linux x86_64 detected. No administrator password is needed."
+  say "$os $arch detected. No administrator password is needed."
   step 2 "Downloading Felicity"
   say "This can take a few minutes. You will see activity below."
   curl -fL --progress-bar "$url" -o "$tmp/$name" \

@@ -1,12 +1,12 @@
 {
-  "name": "jarvis-sidekick",
-  "description": "The Jarvis agent: a Node sidecar for the Jarvis desktop app (based on Roamies)",
+  "name": "felicity-sidekick",
+  "description": "The Felicity agent: a Node sidecar for the Felicity desktop app (based on Roamies)",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "https://github.com/Wanjohimoses26/Felicity.git",
-    "directory": "showcase/tauri/sidecar"
+    "directory": "felicity/showcase/tauri/sidecar"
   },
   "type": "module",
   "engines": {
@@ -15,7 +15,6 @@
   "scripts": {
     "build": "./bundle.sh",
     "test": "node test/run.mjs",
-    "test:live": "node bench/memory.mjs",
     "coverage": "c8 --all --src . --exclude \"test/**\" --exclude \"bench/**\" --exclude \"node_modules/**\" --exclude \"beats/**\" --exclude \"dist/**\" --reporter=text-summary --reporter=json-summary node test/run.mjs"
   },
   "dependencies": {

@@ -44,7 +44,7 @@ curl installers`. Types: ✨ feat · 🐛 fix · 🔧 chore · ♻️ refactor �
 🔒 security · ⏪ revert · 🚧 wip.
 
 - `.githooks/commit-msg` rejects other subjects (git's own Merge, Revert and fixup! subjects pass). Enable it once
-  per clone: `git config core.hooksPath .githooks`.
+  per clone: `git config core.hooksPath felicity/.githooks`.
 - Squash merges use the pull request title, so the title follows the same format; `.github/workflows/pr-title.yml`
   checks it with the same hook.
 

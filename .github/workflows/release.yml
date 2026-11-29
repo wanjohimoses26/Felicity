@@ -62,7 +62,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: showcase/tauri
+        working-directory: felicity/showcase/tauri
     steps:
       - uses: actions/checkout@v7
 
@@ -70,14 +70,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: showcase/tauri/sidecar/package-lock.json
+          cache-dependency-path: felicity/showcase/tauri/sidecar/package-lock.json
 
       - name: Install sidecar dependencies
-        working-directory: showcase/tauri/sidecar
+        working-directory: felicity/showcase/tauri/sidecar
         run: npm ci
 
       - name: Test sidecar
-        working-directory: showcase/tauri/sidecar
+        working-directory: felicity/showcase/tauri/sidecar
         run: npm test
 
       - uses: dtolnay/rust-toolchain@stable
@@ -87,9 +87,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            showcase/tauri/src-tauri -> target
-            showcase/tauri/src-tauri/voice-win -> target
-            showcase/tauri/src-tauri/hands-win -> target
+            felicity/showcase/tauri/src-tauri -> target
+            felicity/showcase/tauri/src-tauri/voice-win -> target
+            felicity/showcase/tauri/src-tauri/hands-win -> target
           key: ${{ matrix.target }}
 
       - name: Install the Tauri CLI
@@ -207,8 +207,8 @@ jobs:
           if (-not $setup) { throw 'No installer was built' }
           $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode) { throw "The installer failed (exit code $($p.ExitCode))" }
-          $app = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Jarvis'), (Join-Path $env:ProgramFiles 'Jarvis') -Filter jarvis.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $app) { throw 'jarvis.exe is not where the installer puts it' }
+          $app = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Felicity'), (Join-Path $env:LOCALAPPDATA 'Jarvis'), (Join-Path $env:ProgramFiles 'Felicity'), (Join-Path $env:ProgramFiles 'Jarvis') -Include felicity.exe, jarvis.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw 'The app exe is not where the installer puts it' }
           $dir = $app.DirectoryName
           "Installed in $dir"
           $missing = @('jarvis-node.exe', 'jarvis-voice.exe', 'jarvis-hands.exe', 'sidecar/sidekick.mjs', 'msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') | Where-Object { -not (Test-Path (Join-Path $dir $_)) }
@@ -319,12 +319,12 @@ jobs:
             cp "$1" "$name"; files+=("$name")
             if [ -f "$1.sig" ]; then cp "$1.sig" "$name.sig"; files+=("$name.sig"); fi
           }
-          stage "Jarvis-$P.dmg" $B/dmg/*.dmg
-          stage "Jarvis-$P.app.tar.gz" $B/macos/*.app.tar.gz
-          stage "Jarvis-$P-setup.exe" $B/nsis/*-setup.exe
-          stage "Jarvis-$P.AppImage" $B/appimage/*.AppImage
-          stage "Jarvis-$P.deb" $B/deb/*.deb
-          stage "Jarvis-$P.rpm" $B/rpm/*.rpm
+          stage "Felicity-$P.dmg" $B/dmg/*.dmg
+          stage "Felicity-$P.app.tar.gz" $B/macos/*.app.tar.gz
+          stage "Felicity-$P-setup.exe" $B/nsis/*-setup.exe
+          stage "Felicity-$P.AppImage" $B/appimage/*.AppImage
+          stage "Felicity-$P.deb" $B/deb/*.deb
+          stage "Felicity-$P.rpm" $B/rpm/*.rpm
           [ ${#files[@]} -gt 0 ] || { echo "No installers were built"; exit 1; }
           printf 'Uploading %s\n' "${files[@]}"
           gh release upload "$TAG" "${files[@]}" --clobber
@@ -339,7 +339,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VER=$(node -p "require('./showcase/tauri/src-tauri/tauri.conf.json').version")
+          VER=$(node -p "require('./felicity/showcase/tauri/src-tauri/tauri.conf.json').version")
           TAG="${GITHUB_REF_NAME}"; [[ "$TAG" == v* ]] || TAG="v$VER"
           mkdir -p sigs
           gh release download "$TAG" -p '*.sig' -D sigs 2>/dev/null || true

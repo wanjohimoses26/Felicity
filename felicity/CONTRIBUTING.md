@@ -8,7 +8,7 @@ With Rust, Node.js 22+, the [Tauri prerequisites](https://v2.tauri.app/start/pre
 the Xcode Command Line Tools installed:
 
 ```bash
-git clone https://github.com/EricTechPro/jarvis.git
+git clone https://github.com/Wanjohimoses26/Felicity.git
 cd jarvis/showcase/tauri
 (cd sidecar && npm ci && npm test)
 ./build.sh dev        # debug build
@@ -23,7 +23,7 @@ Command Prompt: `build.sh` is a Bash script, and Windows PowerShell 5 doesn't ac
 - Run `npm test` in `showcase/tauri/sidecar`.
 - Run `shellcheck` on any shell script you changed.
 - Write commit subjects and the pull request title as `<emoji> [type] scope: subject` (see the Commits section of
-  [AGENTS.md](AGENTS.md)); `git config core.hooksPath .githooks` checks them for you.
+  [AGENTS.md](AGENTS.md)); `git config core.hooksPath felicity/.githooks` checks them for you.
 - Keep CI (`.github/workflows/ci.yml`) green.
 - Keep pull requests small and focused on one thing.
 

@@ -26,7 +26,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: showcase/tauri
+        working-directory: felicity/showcase/tauri
     steps:
       - uses: actions/checkout@v7
 
@@ -34,14 +34,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: showcase/tauri/sidecar/package-lock.json
+          cache-dependency-path: felicity/showcase/tauri/sidecar/package-lock.json
 
       - name: Install sidecar dependencies
-        working-directory: showcase/tauri/sidecar
+        working-directory: felicity/showcase/tauri/sidecar
         run: npm ci
 
       - name: Test sidecar
-        working-directory: showcase/tauri/sidecar
+        working-directory: felicity/showcase/tauri/sidecar
         run: npm test
 
       - name: Check the workflows' inline node scripts
@@ -61,9 +61,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            showcase/tauri/src-tauri -> target
-            showcase/tauri/src-tauri/voice-win -> target
-            showcase/tauri/src-tauri/hands-win -> target
+            felicity/showcase/tauri/src-tauri -> target
+            felicity/showcase/tauri/src-tauri/voice-win -> target
+            felicity/showcase/tauri/src-tauri/hands-win -> target
 
       # Copies the web files into dist/, bundles the sidecar, then `cargo build` (debug). On macOS this also
       # compiles the Swift helpers; on Windows it builds the voice and hands helpers first, on Linux the voice helper

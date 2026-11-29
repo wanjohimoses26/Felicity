@@ -3217,6 +3217,12 @@ const SETUP_VERSION = 2;
 if (config.onboarded && (config.setupVersion ?? 0) < SETUP_VERSION) {
   config.onboarded = false; config.onboardStep = 1; saveConfig();
 }
+// `felicity tutorial --skip` / `felicity tutorial` set FELICITY_SKIP_TUTORIAL for this launch (1 = skip, 0 = show again).
+if (process.env.FELICITY_SKIP_TUTORIAL === '1' && !config.onboarded) {
+  config.onboarded = true; config.onboardStep = 0; config.setupVersion = SETUP_VERSION; saveConfig();
+} else if (process.env.FELICITY_SKIP_TUTORIAL === '0') {
+  config.onboarded = false; config.onboardStep = 0; saveConfig();
+}
 if (!config.onboarded) send({ type: 'onboarding' });
 // Just updated: the panel opens on What's new by itself, once, a moment after launch. whatsNewFrom (the version
 // before) marks which changes are this update's.
