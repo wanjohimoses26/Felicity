@@ -1,0 +1,11 @@
+{
+  "name": "felicity-clean-core",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Clean-room Felicity Core service",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node core.mjs"
+  }
+}
