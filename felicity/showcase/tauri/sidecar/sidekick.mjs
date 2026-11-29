@@ -1901,7 +1901,20 @@ function setStudioVoice(id) {
   menu(); if (onboarding) obState();
   if (tts().local && VOICE_ON()) speakLine('This is my new voice.');
 }
-// VoiceStudio for the Voice page and the guide: checked yet, ready or why not, its engine, and the voices saved there.
+// Plays a deliberate preview of the selected voice. Changing to a different voice already greets the user, but an
+// explicit sample is needed when the current voice is selected again, and it must go through the same speaker path as
+// replies so Gemini account rotation and provider errors behave identically.
+function playVoiceSample(provider, voice) {
+  if (provider !== tts().id) return panelNote(`Choose ${TTS[provider]?.name ?? provider} as the voice provider first.`, true);
+  if (!VOICE_ON()) return panelNote('Turn on Voice and text first, then try the sample again.', true);
+  if (provider === 'gemini' && !GEMINI_VOICES.some((x) => x.id === voice)) return panelNote('That Gemini voice is no longer available. Pick another voice.', true);
+  if (provider === 'gemini') speech.setVoice(voice);
+  speech.stop();
+  const v = speech.start();
+  if (!v) return panelNote(`I couldn't start the ${TTS[provider]?.name ?? provider} voice. Check its key and try again.`, true);
+  v.say('Hello, I am Felicity.'); v.end();
+}
+// VoiceStudio for the Voice page and the guide: checked yet, ready or why not.
 const studioState = () => {
   const l = speech.local;
   if (!l) return { checking: true, voice: speech.localVoice };
@@ -2622,6 +2635,7 @@ async function onMenu(id, via) {
   else if (id === 'geminikey') voiceKeyLogin({ provider: 'gemini' });
   else if (id === 'geminikey_remove') removeVoiceKey('gemini');
   else if (id.startsWith('tts:')) setTts(id.slice(4));
+  else if (id.startsWith('voicesample:')) { const [, provider, voice] = id.split(':'); playVoiceSample(provider, voice); }
   else if (id.startsWith('geminivoice:')) setGeminiVoice(id.slice(12));
   else if (id.startsWith('studiovoice:')) setStudioVoice(id.slice(12));
   else if (id === 'voicestudio_check') { await speech.checkLocal(); menu(); if (onboarding) obState(); }
