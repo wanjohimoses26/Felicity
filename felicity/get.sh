@@ -97,6 +97,7 @@ install_linux() {
   cp "$file" "$bin.new"
   chmod +x "$bin.new"
   mv -f "$bin.new" "$bin"
+  printf '%s\n' "${FELICITY_VERSION:-unknown}" > "$bin.version"
 
   cat > "$apps/felicity.desktop" <<EOF
 [Desktop Entry]
@@ -163,9 +164,11 @@ main() {
 
   local url="${FELICITY_URL:-}"
   if [ -z "$url" ]; then
-    if [ -n "$version" ]; then url="https://github.com/$repo/releases/download/$version/$name"
-    else url="https://github.com/$repo/releases/latest/download/$name"
+    if [ -z "$version" ]; then
+      version="$(curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$repo/releases/latest" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+      [ -n "$version" ] || die "couldn't find a published release of Felicity. A draft release isn't installable; check https://github.com/$repo/releases." 1
     fi
+    url="https://github.com/$repo/releases/download/$version/$name"
   fi
 
   local tmp

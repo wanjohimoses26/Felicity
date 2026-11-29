@@ -234,7 +234,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const kept = new Map(), writes = [];
   const beatStore = { read: (name) => kept.get(name) ?? null, write: (name, data) => { writes.push(name); kept.set(name, data); } };
   const gem = { gemini: { ...PROVIDERS.gemini, Voice: FakeVoice, warmDelay: 0, account: async () => ({ ok: true, credit: null }) } };
-  const mk = (out = []) => ({ out, sp: createSpeaker({ emit: (m) => out.push(m), FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 1 }), providers: gem, beatPhrases: ['One sec.', 'On it.'], bundled: () => null, beatStore }) });
+  const mk = (out = []) => ({ out, sp: createSpeaker({ emit: (m) => out.push(m), FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 1 }), providers: gem, beatPhrases: ['One sec.', 'On it.'], bundled: () => null, beatStore, warmGemini: true }) });
   const settle = async () => { for (let i = 0; i < 6; i++) await tick(); };
   made.length = 0;
   const { sp } = mk();
@@ -260,7 +260,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.equal(made.at(-1).voice, 'Kore'); assert.deepEqual(made.at(-1).said, ['One sec.']);
   // It gives up after three failures in a row (no allowance left), rather than asking for all of them.
   made.length = 0;
-  const many = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 1 }), providers: gem, beatPhrases: ['a', 'b', 'c', 'd', 'e'], bundled: () => null, beatStore });
+  const many = createSpeaker({ emit: () => {}, FishVoiceImpl: FakeVoice, account: async () => ({ ok: true, credit: 1 }), providers: gem, beatPhrases: ['a', 'b', 'c', 'd', 'e'], bundled: () => null, beatStore, warmGemini: true });
   many.setProvider('gemini'); many.setKey('g-key'); await settle();
   for (let i = 0; i < 3; i++) { made.at(-1).onError(new Error('Gemini is rate limiting')); await settle(); }
   assert.equal(made.length, 3, 'stopped after three'); assert.equal(many.ready, 0);

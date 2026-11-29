@@ -255,7 +255,8 @@ const hasVoiceKey = (id) => (id === tts().id ? speech.on : !!ttsKeys[id]);
 // The key the AI uses for Gemini, if it's an API key (the same Google AI Studio key speaks too).
 const brainGeminiKey = async () => {
   const rotated = await googleVault.key('gemini').catch(() => null);
-  if (rotated?.key) return rotated.key;
+  if (rotated?.key) { activeGeminiAccount = rotated.account; return rotated.key; }
+  activeGeminiAccount = null;
   return auth.resolveApiKey('gemini').then((c) => c?.accessToken || null).catch(() => null);
 };
 // A service's key and which kind it is. Throws while the secret store can't be read.
@@ -269,6 +270,7 @@ async function voiceKey(id) {
 }
 const secrets = createSecrets({ hands: process.env.JARVIS_HANDS || '', dataDir: DATA_DIR });
 const googleVault = createVault({ secrets, accounts: config.googleAccounts ?? [] });
+let activeGeminiAccount = null;
 let voiceProblemAt = 0;
 // Beats made on this computer (a Gemini voice's, or a Fish voice the app doesn't ship) are kept, so each voice
 // and model's are only made once.
@@ -277,6 +279,12 @@ const speech = createSpeaker({
   beatStore: { read: (name) => readJson(path.join(BEAT_DIR, `${name}.json`)), write: (name, data) => writeJson(path.join(BEAT_DIR, `${name}.json`), data) },
   emit: (m) => ui(m),
   log: (kind, data) => logLine(kind, data),
+  onProviderError: ({ provider, message, hard }) => {
+    if (provider === 'gemini' && hard && activeGeminiAccount?.id) {
+      googleVault.report('gemini', activeGeminiAccount.id, message);
+      logLine('gemini_account_cooldown', { account: activeGeminiAccount.id, reason: message });
+    }
+  },
   // Once in a while, not on every reply: the text is there either way.
   onProblem: (what) => {
     // VoiceStudio: said once a minute at most (it's local, so the reason is something they can fix now).

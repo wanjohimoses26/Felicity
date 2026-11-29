@@ -82,7 +82,7 @@ export function voiceProblemText(what, name) {
 }
 
 // beatStore: { read(name), write(name, data) }, where beats made here are kept between runs (none: made again each run).
-export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = BEATS, bundled = bundledBeats(), beatStore = null, LocalVoiceImpl = StudioVoice, localStatus = studioStatus, prewarmMs = PREWARM_MS,
+export function createSpeaker({ emit, onProblem = () => {}, onProviderError = () => {}, log = () => {}, FishVoiceImpl = FishVoice, account = fishAccount, providers = {}, beatPhrases = BEATS, bundled = bundledBeats(), beatStore = null, warmGemini = false, LocalVoiceImpl = StudioVoice, localStatus = studioStatus, prewarmMs = PREWARM_MS,
   keepWarmMs = KEEP_WARM_MS, keepWarmIdleMs = KEEP_WARM_IDLE_MS, studioQuietMs = STUDIO_QUIET_MS, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
   const all = { ...PROVIDERS, fish: { ...PROVIDERS.fish, Voice: FishVoiceImpl, account }, ...providers };
   let P = all.fish; // the service in use
@@ -108,6 +108,9 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
   function warm() {
     if (warming) return warming;
     const k = key, vo = voice, mo = model, p = P;
+    // Gemini warm-up phrases are real TTS requests. Do not spend a user's allowance making cosmetic beats;
+    // the first real reply is the only probe needed.
+    if (p.id === 'gemini' && !warmGemini) return null;
     const same = () => key === k && voice === vo && model === mo && P === p;
     const name = `${p.id}.${vo}.${mo}`.replace(/[^\w.-]/g, '_');
     const mine = warming = (async () => {
@@ -337,7 +340,13 @@ export function createSpeaker({ emit, onProblem = () => {}, log = () => {}, Fish
           if (done) return;
           log('speech_error', { id, model: m, heard: err.heard, message: err.message });
           if (!err.heard && !heard) {
-            // Is it the key? Asked whether or not there's another model to try (Gemini has just the one).
+            // Hard provider failures should not trigger another validation request with the same exhausted key.
+            // The owner can cool it down and select another account for the next turn.
+            const keyError = err.status === 401 || err.status === 403 || /api key.*(not valid|invalid)|invalid.*key|unauthor/i.test(err.message ?? '');
+            const hard = keyError || err.status === 429 || /quota|rate.?limit|exhausted/i.test(err.message ?? '');
+            onProviderError({ provider: P.id, status: err.status ?? null, message: err.message, hard });
+            if (hard) { onProblem(keyError ? 'key' : err.message); return finish(); }
+            // Is it the key? Ask whether the service is reachable before trying another model.
             const a = await check();
             if (done) return;
             if (!a.ok && a.reason === 'key') { onProblem('key'); return finish(); }
