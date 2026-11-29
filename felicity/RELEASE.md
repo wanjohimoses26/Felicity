@@ -20,7 +20,7 @@ The one-line installer downloads the latest **published GitHub release**. A comm
    ```
 
 5. Open the repository's **Actions** tab and wait for the **Release** workflow to finish. It builds the macOS, Windows, and Linux packages and attaches them to a draft release.
-6. Open the draft release, review the notes and artifacts, then publish it.
+6. When all four installers (two macOS, Windows, Linux AppImage) are attached, the workflow publishes the release by itself. If one is missing it stays a **draft** (the installer gets a 404 for drafts): open it under **Releases**, check it, and click **Publish release**.
 7. Test the public Linux installer:
 
    ```bash

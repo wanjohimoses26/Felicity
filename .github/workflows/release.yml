@@ -370,3 +370,18 @@ jobs:
           '
           cat latest.json
           gh release upload "$TAG" latest.json --clobber
+
+      # The one-line installers download the latest *published* release, and a draft is invisible to them (404). Publish
+      # it once every platform's installer is on it; otherwise leave the draft for a person to look at.
+      - name: Publish the release when every installer is there
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./felicity/showcase/tauri/src-tauri/tauri.conf.json').version")
+          TAG="${GITHUB_REF_NAME}"; [[ "$TAG" == v* ]] || TAG="v$VER"
+          gh release view "$TAG" --json assets --jq '.assets[].name' > names.txt
+          for n in Felicity-macos-arm64.dmg Felicity-macos-x64.dmg Felicity-windows-x64-setup.exe Felicity-linux-x64.AppImage; do
+            grep -qx "$n" names.txt || { echo "::warning::$n is not on $TAG, so it stays a draft. Publish it by hand when ready."; exit 0; }
+          done
+          gh release edit "$TAG" --draft=false --latest
+          echo "Published $TAG"

@@ -177,8 +177,12 @@ main() {
   say "$os $arch detected. No administrator password is needed."
   step 2 "Downloading Felicity"
   say "This can take a few minutes. You will see activity below."
-  curl -fL --progress-bar "$url" -o "$tmp/$name" \
-    || die "download failed: $url. Check your internet connection, or that the release exists." 1
+  if ! curl -fL --retry 3 --progress-bar "$url" -o "$tmp/$name"; then
+    if [ -z "${FELICITY_URL:-}" ] && [ -z "$version" ]; then
+      die "couldn't download $name from the latest release of $repo. Either no release has been published yet (a draft release doesn't count), or the newest release has no build for this computer. Check https://github.com/$repo/releases, or install a specific one with --version <tag>." 1
+    fi
+    die "download failed: $url. Check your internet connection, or that the release and this file exist." 1
+  fi
 
   step 3 "Checking the download"
   [ -s "$tmp/$name" ] || die "The download was empty. Please try again." 1
