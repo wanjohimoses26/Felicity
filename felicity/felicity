@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+APP_DIR="${FELICITY_APP_DIR:-$HOME/Applications}"
+APP="$APP_DIR/Felicity.AppImage"
+BASE="https://raw.githubusercontent.com/${FELICITY_REPO:-Wanjohimoses26/Wanjohimoses26.github.io}/main/felicity"
+
+help_text() {
+  cat <<'EOF'
+Felicity — your friendly AI computer assistant
+
+  felicity start             Start Felicity
+  felicity update            Install the newest version
+  felicity tutorial          Open the friendly setup guide
+  felicity tutorial --skip   Start without the guide
+  felicity doctor            Check this Linux computer
+  felicity help              Show this help
+EOF
+}
+
+case "${1:-help}" in
+  start)
+    [ -x "$APP" ] || { echo "Felicity is not installed yet. Run the install command from the website."; exit 1; }
+    exec "$APP" "${@:2}"
+    ;;
+  update)
+    curl -fsSL "$BASE/update.sh" | bash
+    ;;
+  tutorial)
+    [ -x "$APP" ] || { echo "Felicity is not installed yet."; exit 1; }
+    if [ "${2:-}" = "--skip" ]; then
+      FELICITY_SKIP_TUTORIAL=1 exec "$APP"
+    else
+      FELICITY_SKIP_TUTORIAL=0 exec "$APP" --onboarding
+    fi
+    ;;
+  doctor)
+    echo "Felicity check"
+    command -v curl >/dev/null 2>&1 && echo "OK  curl is installed" || echo "NO  install curl"
+    command -v secret-tool >/dev/null 2>&1 && echo "OK  secret-tool is installed" || echo "WARN install libsecret-tools or libsecret"
+    [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && echo "OK  desktop session detected" || echo "WARN no desktop session detected"
+    [ -e /usr/lib/x86_64-linux-gnu/libfuse.so.2 ] || [ -e /usr/lib64/libfuse.so.2 ] && echo "OK  FUSE 2 detected" || echo "WARN AppImages may need FUSE 2"
+    [ -x "$APP" ] && echo "OK  Felicity is installed" || echo "INFO Felicity is not installed yet"
+    ;;
+  help|-h|--help) help_text ;;
+  *) echo "I don't know that command. Try: felicity help" >&2; exit 64 ;;
+esac
