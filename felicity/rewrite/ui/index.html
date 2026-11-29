@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Felicity — your friendly computer assistant</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-state="ready">
+  <main class="app-shell" aria-labelledby="app-title">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Felicity home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span><strong>Felicity</strong><small>Your friendly computer assistant</small></span>
+      </a>
+      <button class="icon-button" id="settings-button" type="button" aria-label="Open settings" title="Settings">⚙</button>
+    </header>
+
+    <section class="hero" id="home">
+      <div class="orb-wrap" aria-hidden="true">
+        <div class="orb"><div class="orb-face"><i></i><i></i><b></b></div></div>
+        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+      </div>
+      <p class="eyebrow" id="greeting">Hi there</p>
+      <h1 id="app-title">What would you like me to do?</h1>
+      <p class="hero-copy">You can talk to me, or type what you need. I’ll explain what I’m doing.</p>
+      <div class="primary-actions">
+        <button class="action-button talk" id="talk-button" type="button">
+          <span class="action-icon" aria-hidden="true">●</span><span><strong>Talk to Felicity</strong><small>Press once, then speak normally</small></span>
+        </button>
+        <button class="action-button type" id="ask-button" type="button">
+          <span class="action-icon" aria-hidden="true">⌨</span><span><strong>Type a question</strong><small>No microphone needed</small></span>
+        </button>
+      </div>
+      <p class="status-line" id="status-line" role="status"><span class="status-dot"></span><span>Ready when you are</span></p>
+    </section>
+
+    <section class="conversation" aria-live="polite" aria-label="Conversation">
+      <div class="empty-state" id="empty-state">
+        <div class="sparkle" aria-hidden="true">✦</div>
+        <strong>Your conversation will appear here</strong>
+        <span>Try asking: “Help me organise my downloads.”</span>
+      </div>
+      <div class="messages" id="messages" hidden></div>
+      <form class="composer" id="composer" hidden>
+        <label class="sr-only" for="message-input">Type a question</label>
+        <textarea id="message-input" rows="1" placeholder="Tell me what you need…"></textarea>
+        <button class="send-button" type="submit" aria-label="Send question">→</button>
+      </form>
+    </section>
+
+    <section class="setup-card" id="setup-card" aria-labelledby="setup-title">
+      <div class="setup-heading"><span class="step-badge">1</span><div><h2 id="setup-title">Make Felicity yours</h2><p>Three quick choices. You can change them later.</p></div><span class="chevron" aria-hidden="true">⌄</span></div>
+      <div class="progress-track" aria-label="Setup progress"><span style="width: 33%"></span></div>
+      <div class="setup-row"><span class="setup-icon">◉</span><span><strong>Microphone</strong><small>Not connected yet</small></span><button type="button" class="small-button">Choose</button></div>
+      <div class="setup-row"><span class="setup-icon">◌</span><span><strong>Voice</strong><small>Felicity will speak replies aloud</small></span><button type="button" class="small-button">Choose</button></div>
+      <div class="setup-row"><span class="setup-icon">⌁</span><span><strong>Computer control</strong><small>Ask before making changes</small></span><button type="button" class="small-button">Review</button></div>
+    </section>
+
+    <footer class="trust-note"><span class="lock" aria-hidden="true">▣</span><span><strong>You are in control.</strong> Felicity asks before changing files, opening things, or taking action.</span><button type="button" class="link-button" id="learn-button">Learn how it works</button></footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
