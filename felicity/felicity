@@ -11,11 +11,55 @@ Felicity — your friendly AI computer assistant
   felicity start             Start Felicity
   felicity talk              Start listening now
   felicity update            Install the newest version
+  felicity uninstall         Remove Felicity (keeps your data)
+  felicity uninstall --purge Remove Felicity and its local data
   felicity tutorial          Open the friendly setup guide
   felicity tutorial --skip   Start without the guide
   felicity doctor            Check this Linux computer
   felicity help              Show this help
 EOF
+}
+
+uninstall() {
+  local purge=0 yes=0 answer marker desktop command_file
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --purge) purge=1; shift ;;
+      --yes|-y) yes=1; shift ;;
+      -h|--help)
+        echo "Usage: felicity uninstall [--purge] [--yes]"
+        echo "  --purge  also remove Felicity's local settings, memory and saved data"
+        echo "  --yes    do not ask for confirmation"
+        return 0
+        ;;
+      *) echo "Unknown uninstall option: $1 (try: felicity uninstall --help)" >&2; return 64 ;;
+    esac
+  done
+  if [ "$yes" -ne 1 ]; then
+    if [ ! -t 0 ]; then
+      echo "Uninstall needs confirmation. Run: felicity uninstall --yes" >&2
+      return 64
+    fi
+    if [ "$purge" -eq 1 ]; then
+      printf 'Remove Felicity and its local data too? [y/N] '
+    else
+      printf 'Remove Felicity but keep your settings, memory and credentials? [y/N] '
+    fi
+    IFS= read -r answer
+    case "$answer" in y|Y|yes|YES) ;; *) echo 'Nothing was removed.'; return 0 ;; esac
+  fi
+  marker="$APP.version"
+  desktop="${XDG_DATA_HOME:-$HOME/.local/share}/applications/felicity.desktop"
+  command_file="$HOME/.local/share/felicity-command"
+  pkill -f "$APP" >/dev/null 2>&1 || true
+  rm -f "$APP" "$marker" "$desktop" "$HOME/.local/bin/felicity" "$command_file"
+  if [ "$purge" -eq 1 ]; then
+    rm -rf "$HOME/Jarvis" "$HOME/.config/felicity" "$HOME/.local/share/felicity"
+    echo 'Felicity and its local data were removed.'
+  else
+    echo 'Felicity was removed. Your settings, memory and credentials were kept.'
+    echo 'To remove that data later, run: rm -rf "$HOME/Jarvis"'
+  fi
 }
 
 case "${1:-help}" in
@@ -29,6 +73,10 @@ case "${1:-help}" in
     ;;
   update)
     curl -fsSL "$BASE/update.sh" | bash
+    ;;
+  uninstall)
+    shift
+    uninstall "$@"
     ;;
   tutorial)
     [ -x "$APP" ] || { echo "Felicity is not installed yet."; exit 1; }

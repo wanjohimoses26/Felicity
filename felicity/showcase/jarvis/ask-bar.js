@@ -53,13 +53,15 @@
   style.textContent = css;
   document.head.appendChild(style);
 
-  let el = null, ta = null, on = false, draft = '', pick = false, at = [0, 0], size = [320, 38], cursor = null, openedAt = 0, cb = {};
+  let el = null, ta = null, on = false, draft = '', pick = false, at = [0, 0], size = [320, 38], cursor = null, openedAt = 0, settleUntil = 0, cb = {};
   const bounds = () => { const S = R.safe ?? { top: 0, right: 0, bottom: 0, left: 0 }; return { l: S.left + 8, t: S.top + 8, r: innerWidth - S.right - 8, b: innerHeight - S.bottom - 8 }; };
   const put = (p) => { at = p; el.style.transform = `translate(${p[0]}px, ${p[1]}px)`; };
   const over = (x, y) => x >= at[0] && x <= at[0] + size[0] && y >= at[1] && y <= at[1] + size[1];
   // It holds still while the cursor is on it (so it can be clicked); else it's beside the cursor.
   const held = () => !cursor || over(cursor[0], cursor[1]);
-  const follow = () => { if (!held()) put(R.askBarPlace(cursor, size, bounds())); };
+  // Activating the overlay can produce one stale/offset cursor sample while the window becomes key.
+  // Keep the bar anchored at its opening point for that short hand-off, then follow real movement.
+  const follow = () => { if (performance.now() < settleUntil) return; if (!held()) put(R.askBarPlace(cursor, size, bounds())); };
   // One line, growing to five as you type (then it scrolls).
   const fit = () => {
     ta.style.height = `${LINE}px`;
@@ -109,7 +111,7 @@
       const B = bounds();
       cursor = c ?? cursor ?? [(B.l + B.r) / 2 - 160 - AHEAD, B.t + (B.b - B.t) / 3];
       at = [-1e5, -1e5]; // nowhere yet, so the first placement is never "held still under the cursor"
-      on = true; openedAt = performance.now();
+      on = true; openedAt = performance.now(); settleUntil = openedAt + 350;
       // Measured (which settles its starting, see-through style) and then shown at once, so it fades in and can
       // take the keys straight away: a hidden field can't be focused.
       fit();
@@ -123,6 +125,7 @@
     close() {
       if (!el || !on) return;
       on = false; draft = ''; pick = false; cb = {};
+      settleUntil = 0;
       el.classList.remove('on');
       ta.blur(); // what was typed stays while it fades out; the next open clears it
     },

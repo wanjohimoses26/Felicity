@@ -80,3 +80,29 @@ console.log('askbar tests: passed');
   open(); assert.equal(bar.value, '', 'nothing but spaces is not kept');
   console.log('askbar click-away tests: passed');
 }
+
+// Native focus can emit one stale/offset cursor sample while the overlay becomes key.
+// That sample must not make Ask jump away from the cursor it opened beside.
+{
+  const node = () => {
+    const cls = new Set();
+    return { style: {}, className: '', classList: { add: (...c) => c.forEach((x) => cls.add(x)), remove: (...c) => c.forEach((x) => cls.delete(x)), has: (c) => cls.has(c) },
+      addEventListener() {}, setAttribute() {}, append() {}, appendChild() {}, focus() {}, blur() {}, select() {},
+      offsetWidth: 320, offsetHeight: 38, scrollHeight: 18, value: '' };
+  };
+  const document = { createElement: () => node(), head: node(), body: node() };
+  let now = 0;
+  const w = { Jarvis: {} };
+  vm.runInNewContext(fs.readFileSync(new URL('../../../jarvis/ask-bar.js', import.meta.url), 'utf8'),
+    { window: w, Math, document, performance: { now: () => now }, innerWidth: 1440, innerHeight: 900 });
+  const bar = w.Jarvis.askBar;
+  bar.open({ cursor: [400, 300] });
+  const first = w.Jarvis.askBarRect();
+  bar.ptr(700, 500);
+  assert.deepEqual(w.Jarvis.askBarRect(), first, 'focus hand-off sample does not jump the bar');
+  now = 351;
+  bar.ptr(700, 500);
+  assert.notDeepEqual(w.Jarvis.askBarRect(), first, 'real movement after focus hand-off still follows');
+  bar.close();
+  console.log('askbar focus settling tests: passed');
+}

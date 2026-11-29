@@ -894,15 +894,21 @@
   // The keys that work from anywhere. On Wayland no app may hold its own, so it lists the commands to bind instead.
   const SHORTCUT_LABELS = { summon: 'Show or hide me', snap: 'Ask about an area', list: 'Your list' };
   function shortcutsPage() {
-    const b = state.bind, sc = state.shortcuts, w = state.writeKeys;
-    if (b) {
-      return [group('Shortcuts', 'Add these as custom shortcuts in your keyboard settings, with any keys you like.', null,
-        BIND_ROWS.filter(([k]) => b[k]).map(([k, label]) => el('div', { className: 'setting' },
-          el('span', {}, label, ui.bindShown.has(k) ? el('small', { className: 'cmd', textContent: b[k] }) : null),
-          link('Copy', () => send({ type: 'copy_bind', which: k }), { k: `bind-${k}`, aria: `Copy the command for ${label.toLowerCase()}` }))))];
-    }
-    if (!sc) return [group('Shortcuts', 'This computer doesn’t allow shortcuts that work from anywhere.', null)];
+    const b = state.bind, linux = state.linuxBind, sc = state.shortcuts, w = state.writeKeys;
+    const commandGroup = (commands, wayland = false) => {
+      if (!commands) return null;
+      const rows = BIND_ROWS.filter(([k]) => commands[k]).map(([k, label]) => el('div', { className: 'setting' },
+        el('span', {}, label, el('small', { className: 'cmd', textContent: commands[k] })),
+        link('Copy', () => send({ type: 'copy_bind', which: k }), { k: `bind-${k}`, aria: `Copy the command for ${label.toLowerCase()}` })));
+      return group(wayland ? 'Desktop shortcuts' : 'Linux commands',
+        wayland ? 'Wayland does not let Felicity hold keys globally. Add these commands in your desktop Keyboard settings.' : 'These commands are reliable fallbacks, and are also useful for custom desktop shortcuts.', null, rows);
+    };
+    // Wayland has no in-app global key listener, so the command list is the whole page.
+    if (b) return [commandGroup(b, true)];
+    const commands = commandGroup(linux);
+    if (!sc) return [commands, group('Shortcuts', 'This computer doesn’t allow shortcuts that work from anywhere.', null)];
     return [
+      commands,
       sc.talk ? group('Talk', 'Hold two keys to talk. Tap them to talk hands-free.', null,
         picks('Talk keys', sc.talk.pairs, sc.talk.value, (x) => act(`talk:${x}`), 'talk',
           Object.fromEntries(sc.talk.pairs.map(([id, keys]) => [id, `Hold ${keys} to talk. If they’re your typing keys, the two swap.`])))) : null,

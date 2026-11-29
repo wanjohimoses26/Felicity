@@ -435,8 +435,9 @@ const TRAY = MAC ? 'menu bar' : 'system tray';
 // report clicks, so there it's the icon's menu, or starting Jarvis again (which also works with no tray at all).
 const PANEL = LINUX ? 'the panel (Open Panel… in my tray icon\'s menu, or open Jarvis again from your apps)' : MAC ? `the panel (click my ${TRAY} icon)` : 'the panel (click my icon by the clock, behind the ^ arrow if it isn\'t showing, or open Jarvis again from the Start menu)';
 // What the shortcuts are on Wayland: whatever keys they bound to these commands in their desktop's settings.
-// JARVIS_LAUNCH: how this copy is started (the app says: plain jarvis for a package, the AppImage's path for one).
-const LAUNCH = process.env.JARVIS_LAUNCH || 'jarvis';
+// JARVIS_LAUNCH: how this copy is started. Keep the internal variable for compatibility,
+// but new Linux installs expose the Felicity command to users.
+const LAUNCH = process.env.JARVIS_LAUNCH || 'felicity';
 const BIND = Object.fromEntries(['summon', 'talk', 'ask', 'list', 'panel'].map((k) => [k, `${LAUNCH} --${k}`]));
 
 const auth = openAuth();
@@ -2319,7 +2320,7 @@ function panelState() {
   return {
     version: VERSION, whatsNewFrom: config.whatsNewFrom ?? null, os: MAC ? 'mac' : process.platform === 'win32' ? 'win' : LINUX ? 'linux' : 'other', snap: SNAP_OK,
     // Wayland: shortcuts are commands bound in the desktop's settings (bind), and there's no Cursor size.
-    wayland: WAYLAND, bind: HOTKEYS_OK ? null : BIND,
+    wayland: WAYLAND, bind: HOTKEYS_OK ? null : BIND, linuxBind: LINUX ? BIND : null,
     status: busy ? { state: 'busy', text: doing ?? 'Thinking' } : loggingIn ? { state: 'busy', text: loginStatus || `Signing in to ${PROVIDER_LABELS[loggingIn]}` } : current ? { state: 'ready', text: 'Ready' } : { state: 'off', text: 'Not signed in' },
     busy, canNew: !busy && !!session?.messages.length,
     // The type-to-ask shortcut, for the Ask button's tooltip (none on Wayland).
