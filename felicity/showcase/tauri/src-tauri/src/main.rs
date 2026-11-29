@@ -755,7 +755,7 @@ fn show_panel(app: &AppHandle, rect: Option<tauri::Rect>, toggle: bool) {
         Some(w) => w,
         None => {
             let b = WebviewWindowBuilder::new(app, PANEL_LABEL, WebviewUrl::App("panel/index.html".into()))
-                .title("Jarvis")
+                .title("Felicity")
                 .inner_size(PANEL_W, PANEL_H)
                 .resizable(false)
                 .maximizable(false)
@@ -777,10 +777,19 @@ fn show_panel(app: &AppHandle, rect: Option<tauri::Rect>, toggle: bool) {
                     over_fullscreen(&w);
                     let app2 = app.clone();
                     w.on_window_event(move |e| {
+                        // Linux/XWayland can report a transient focus loss while the tray-launched
+                        // window is being activated, or while a control changes focus. Closing on
+                        // every Focused(false) made the panel disappear as soon as it opened or
+                        // while the user interacted with it. Linux keeps the panel open until an
+                        // explicit close, Esc, or tray toggle; desktop blur-dismissal remains on
+                        // the platforms where it is reliable.
+                        #[cfg(not(target_os = "linux"))]
                         if let tauri::WindowEvent::Focused(false) = e {
                             *PANEL_BLURRED.lock().unwrap() = Some(Instant::now());
                             hide_panel(&app2, "blur");
                         }
+                        #[cfg(target_os = "linux")]
+                        let _ = (&app2, e);
                     });
                     w
                 }
