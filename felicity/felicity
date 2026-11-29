@@ -9,6 +9,7 @@ help_text() {
 Felicity — your friendly AI computer assistant
 
   felicity start             Start Felicity
+  felicity talk              Start listening now
   felicity update            Install the newest version
   felicity tutorial          Open the friendly setup guide
   felicity tutorial --skip   Start without the guide
@@ -21,6 +22,10 @@ case "${1:-help}" in
   start)
     [ -x "$APP" ] || { echo "Felicity is not installed yet. Run the install command from the website."; exit 1; }
     exec "$APP" "${@:2}"
+    ;;
+  talk)
+    [ -x "$APP" ] || { echo "Felicity is not installed yet. Run the install command from the website."; exit 1; }
+    exec "$APP" --talk
     ;;
   update)
     curl -fsSL "$BASE/update.sh" | bash

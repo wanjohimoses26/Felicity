@@ -37,21 +37,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            bundles: app,dmg
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            bundles: app,dmg
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
-          # Ubuntu 24.04: ONNX Runtime's prebuilt library (the voice helper) needs glibc 2.38, so this is the oldest
-          # base it links on, and the oldest distros it runs on (Ubuntu 24.04, Fedora 39, Debian 13).
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             bundles: appimage,deb,rpm
-            beta: true
+            beta: false
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.beta == true }}
     timeout-minutes: 60
@@ -381,7 +370,7 @@ jobs:
           VER=$(node -p "require('./felicity/showcase/tauri/src-tauri/tauri.conf.json').version")
           TAG="${GITHUB_REF_NAME}"; [[ "$TAG" == v* ]] || TAG="v$VER"
           gh release view "$TAG" --json assets --jq '.assets[].name' > names.txt
-          for n in Felicity-macos-arm64.dmg Felicity-macos-x64.dmg Felicity-windows-x64-setup.exe Felicity-linux-x64.AppImage; do
+          for n in Felicity-linux-x64.AppImage; do
             grep -qx "$n" names.txt || { echo "::warning::$n is not on $TAG, so it stays a draft. Publish it by hand when ready."; exit 0; }
           done
           gh release edit "$TAG" --draft=false --latest

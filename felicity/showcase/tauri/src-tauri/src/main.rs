@@ -1563,7 +1563,7 @@ fn fallback_menu(app: &AppHandle, status: &str) {
         json!({ "id": "status", "label": status, "enabled": false }),
         json!({ "sep": true }),
         json!({ "id": "restart", "label": "Restart Jarvis" }),
-        json!({ "id": "quit", "label": "Quit Jarvis" }),
+        json!({ "id": "quit", "label": "Quit Felicity" }),
     ]);
 }
 
@@ -1897,8 +1897,8 @@ fn cli_action(args: &[String]) -> Option<&'static str> {
 }
 
 /// A second launch quit and handed its arguments over (the single-instance plugin). A plain one summons the
-/// Jarvis and, on Windows and Linux, opens the panel: Windows 11 hides a new tray icon behind the ^ arrow and many
-/// Linux desktops show none, so opening Jarvis again from the Start menu or the app list is the way in.
+/// Felicity and, on Windows and Linux, opens the panel: Windows 11 hides a new tray icon behind the ^ arrow and many
+/// Linux desktops show none, so opening Felicity again from the Start menu or the app list is the way in.
 fn second_launch(app: &AppHandle, args: &[String]) {
     match cli_action(args) {
         Some("summon") => to_overlays(app, &json!({ "kind": "summon" })),
@@ -1946,12 +1946,12 @@ fn main() {
                 app.set_menu(Menu::default(app.handle())?)?;
             }
 
-            let starting = MenuItem::with_id(app, "status", "Starting Jarvis…", false, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Jarvis", true, None::<&str>)?;
+            let starting = MenuItem::with_id(app, "status", "Starting Felicity…", false, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Felicity", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&starting, &quit])?;
             // Left click opens the panel; right click shows the short menu.
             let mut tray = TrayIconBuilder::with_id("jarvis")
-                .tooltip("Jarvis")
+                .tooltip("Felicity")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, e| {
@@ -1986,6 +1986,16 @@ fn main() {
             #[cfg(target_os = "macos")]
             fullscreen::watch(app.handle().clone());
             spawn_sidecar(app.handle());
+            // On Linux/Wayland, desktop shortcuts launch a fresh process with `--talk`. The single-instance
+            // callback only handles a second launch, so forward the first launch's action after the sidecar is ready.
+            #[cfg(target_os = "linux")]
+            if let Some(action) = cli_action(&std::env::args().collect::<Vec<_>>()) {
+                let app2 = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(1200));
+                    to_sidecar(&app2, &json!({ "type": "cli", "action": action }));
+                });
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

@@ -14,6 +14,10 @@ curl -fsSL https://raw.githubusercontent.com/Wanjohimoses26/Felicity/main/felici
 
 The installer shows numbered progress steps, installs to `~/Applications/Felicity.AppImage`, adds Felicity to your app menu, and starts it when a desktop session is available. It does not need `sudo`.
 
+### Talking on Linux
+
+On an X11 desktop, hold **Ctrl+Alt** while speaking, then release the keys to send. On Wayland, bind your desktop keyboard shortcut to `~/Applications/Felicity.AppImage --talk`; each press starts or sends a voice turn. You can also run `felicity talk`. If voice is not enabled, choose **Voice + text** in the setup guide and select Gemini or VoiceStudio.
+
 If your system says that AppImages need FUSE 2, install the package named `libfuse2` on Ubuntu/Debian, or the equivalent `fuse-libs` package on Fedora-based systems.
 
 ## Update

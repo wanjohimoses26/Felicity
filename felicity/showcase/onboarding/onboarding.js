@@ -579,7 +579,7 @@
     ready: () => replies.live() || replies.mode() === 'text' || replies.on(),
     render() {
       if (replies.live()) return replies.renderLive();
-      $('voice-lead').textContent = 'Text shows in my bubbles. Voice also says it out loud. Change it any time in the Felicity panel.';
+      $('voice-lead').textContent = 'I will speak my replies using Gemini. Add your Google AI Studio key below, or choose VoiceStudio if it is installed.';
       $('replies').hidden = false;
       const mode = replies.mode(), on = replies.on(), t = TTS[replies.tts()];
       const CARDS = [

@@ -6,7 +6,7 @@
   <key>LSUIElement</key>
   <true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Jarvis listens while you hold your talk shortcut.</string>
+  <string>Felicity listens while you hold your talk shortcut.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
   <string>Jarvis turns what you say into text, on your Mac.</string>
   <key>NSDesktopFolderUsageDescription</key>
