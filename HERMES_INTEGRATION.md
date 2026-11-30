@@ -24,13 +24,13 @@ The bridge uses the `terminal,web` toolsets by default. The persisted configurat
 
 ## Pocket TTS
 
-Pocket TTS is intentionally a separate local service. Install and start it using Kyutai's official instructions, for example:
+Pocket TTS is a separate local service and a real Jarvis speaking provider. Install and start it using Kyutai's official instructions, for example:
 
 ```bash
 uvx pocket-tts serve
 ```
 
-Voice samples stay on the local computer. A short, clean WAV sample can be supplied to the local Pocket TTS service for voice cloning. The desktop application should never upload that sample to a hosted voice provider. The streamed audio is PCM16 mono at the service's sample rate and is passed into Jarvis's existing streaming speech sink.
+In **Speaking**, choose **Pocket TTS**, set its localhost URL, and enter a local WAV path under **Voice sample**. Voice samples stay on the local computer and are uploaded only to the configured localhost Pocket TTS service for that request; they are never sent to Fish Audio or Gemini. Jarvis posts the text and sample as multipart form data to `POST /tts`, buffers fragmented WAV headers, strips the WAV container, and passes streamed PCM16 audio into the existing speech sink. If the local service is unavailable, the reply remains text and the other providers are not silently used.
 
 ## Setup name
 

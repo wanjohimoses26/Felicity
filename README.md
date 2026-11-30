@@ -51,9 +51,9 @@ cd jarvis/showcase/tauri
 
 This replacement desktop build is based directly on the upstream Jarvis source. It includes an optional Hermes Agent engine through a local JSONL bridge; it does not copy the previous Felicity checkout. Open **Model → Agent engine** in the panel and choose Hermes, then set `HERMES_AGENT_DIR` if Hermes is installed from a source checkout. See [HERMES_INTEGRATION.md](HERMES_INTEGRATION.md) for the runtime boundary and configuration.
 
-Pocket TTS remains local. Start its official service with `uvx pocket-tts serve` and use a short local voice sample when configuring voice cloning. The sample is not uploaded by the desktop app. The onboarding welcome step lets you choose the assistant name, and General settings lets you change it later.
+Pocket TTS is an optional local voice provider. Start its official service with `uvx pocket-tts serve`, choose **Pocket TTS** under Speaking, and set the localhost URL and an optional local WAV voice sample. Jarvis sends the sample only to that localhost service, converts its streamed WAV response to PCM for the existing audio sink, and never sends it to Fish Audio or Gemini. The onboarding welcome step lets you choose the assistant name, and General settings lets you change it later.
 
-For a Linux release bundle, run `cd showcase/tauri/sidecar && npm ci && npm test`, then `cd .. && ./build.sh`. The script produces AppImage, deb, and rpm artifacts when the host has the required Tauri and packaging dependencies.
+For a Linux release bundle, run `cd showcase/tauri/sidecar && npm ci && npm test`, then `cd .. && ./build.sh`. The script produces AppImage, deb, and rpm artifacts when the host has the required Rust, Tauri, GTK/WebKitGTK, and packaging dependencies.
 
 ## How it works
 
