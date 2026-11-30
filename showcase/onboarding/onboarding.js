@@ -1318,11 +1318,20 @@
       }));
     },
     render() {
-      $('h-0').textContent = `Hi, I'm ${(LOOKS.find(([v]) => v === (state?.look ?? 'jarvis')) ?? LOOKS[0])[1]}.`;
+      $('h-0').textContent = `Hi, I'm ${state?.name || (LOOKS.find(([v]) => v === (state?.look ?? 'jarvis')) ?? LOOKS[0])[1]}.`;
+      $('assistant-name').value = state?.name || '';
       look.radios('looks', LOOKS, state?.look ?? 'jarvis', (v) => { state.look = v; sidekick.setLook?.(v); send({ type: 'ob_look', look: v }); quip(LOOK_QUIPS[v]); look.render(); });
       look.radios('sizes', SIZES, state?.size ?? 'default', (v) => { state.size = v; sidekick.setForm?.(v); send({ type: 'ob_size', size: v }); quip(SIZE_QUIPS[v]); look.render(); });
     },
   };
+  const saveAssistantName = (e) => {
+    const name = e.target.value.trim();
+    state.name = name || (LOOKS.find(([v]) => v === (state?.look ?? 'jarvis')) ?? LOOKS[0])[1];
+    send({ type: 'ob_name', name });
+    look.render();
+  };
+  $('assistant-name').addEventListener('change', saveAssistantName);
+  $('assistant-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveAssistantName(e); });
 
   const ALL = [
     { name: 'welcome', enter: 'drop', next: "Let's go", onEnter: () => { look.render(); setTimeout(() => { if (at('welcome')) { act('wave'); quip('Hi there!'); } }, 650); } },

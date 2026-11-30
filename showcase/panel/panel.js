@@ -578,6 +578,9 @@
   function modelPage() {
     const on = state.providers.filter((p) => p.on);
     const model = state.model ? `${state.model.provider}:${state.model.id}` : '';
+    const engine = group('Agent engine', 'Choose the desktop brain. Hermes runs locally through its JSONL interface; Jarvis uses the native provider path.', null,
+      picks('Agent engine', [['jarvis', 'Jarvis'], ['hermes', 'Hermes']], state.engine ?? 'jarvis', (x) => act(`engine:${x}`), 'engine'),
+      state.engine === 'hermes' ? el('p', { className: 'why', textContent: state.hermes?.directory ? `Hermes directory: ${state.hermes.directory}` : 'Set HERMES_AGENT_DIR, or place Hermes at ~/.hermes-agent. Configure its provider with the Hermes CLI.' }) : null);
     const select = on.length ? el('span', { className: 'px field select' },
       el('select', { 'aria-label': 'Model', 'data-k': 'model', on: { change: (e) => act(`model:${e.target.value}`) } },
         model ? null : el('option', { value: '', textContent: 'Pick a model', disabled: true, selected: true }),
@@ -605,7 +608,7 @@
     const t = pageTab('model', tabs, on.length ? 'default' : 'accounts');
     const head = el('div', { className: 'mhead' }, tabRow('Model', 'model-panel', tabs, t, (id) => { ui.tabs.model = id; }));
     if (t === 'accounts') return [head, tabPanel('model-panel', t, el('div', { className: 'group paged' }, el('div', { className: 'ghead' }, el('p', { textContent: 'Sign in to use their models.' })), box)), foot(null, nav)];
-    return [head, tabPanel('model-panel', t, ...(t === 'hybrid' ? [hybrid] : t === 'crew' ? [crew] : t === 'backups' ? [backups] : [group(null, 'Which AI answers you.', null,
+    return [head, tabPanel('model-panel', t, ...(t === 'hybrid' ? [hybrid] : t === 'crew' ? [crew] : t === 'backups' ? [backups] : [engine, group(null, 'Which AI answers you.', null,
       select ?? el('p', { className: 'empty', textContent: 'Sign in on the Accounts tab first.' }),
       effortRow('default', model, true),
       toggle('Lite mode', 'For small or local models. Fewer features.', state.lite, () => act('lite'), 'lite'))]))];
@@ -819,6 +822,17 @@
             Object.fromEntries(state.fishModels.map((c) => [c.id, `${WHY_LONG[c.id] ?? ''} ${price(c)}`.trim()]))),
           el('p', { className: `why${state.fishFree ? ' late' : ''}`, textContent: state.fishFree ? "No credit left, so it's on Fish's free tier" : WHY[state.fishModel] ?? '' }),
         ) : null,
+        el('div', { className: 'reveal', 'data-anim': 'pockettts' },
+          el('p', { className: 'sub', textContent: 'Local Pocket TTS (optional)' }),
+          el('div', { className: 'setting' },
+            el('span', {}, 'Service URL', el('small', { textContent: 'Only localhost URLs are accepted.' })),
+            el('span', { className: 'row-btns' },
+              el('input', { className: 'px field', type: 'url', value: state.pocketTts?.url ?? 'http://127.0.0.1:8000', 'aria-label': 'Pocket TTS service URL', on: { change: (e) => act(`pockettts:url:${e.target.value}`) } }))),
+          el('div', { className: 'setting' },
+            el('span', {}, 'Voice sample', el('small', { textContent: state.pocketTts?.sample ? 'Saved locally for cloning.' : 'Optional WAV path on this computer.' })),
+            el('span', { className: 'row-btns' },
+              el('input', { className: 'px field', type: 'text', value: state.pocketTts?.sample ?? '', placeholder: '/path/to/voice.wav', 'aria-label': 'Local Pocket TTS voice sample path', on: { change: (e) => act(`pockettts:sample:${e.target.value}`) } }))),
+          el('p', { className: 'why wrap', textContent: 'Start it with “uvx pocket-tts serve”. The sample path stays on this computer and is never sent to Fish Audio or Gemini.' })),
         local ? null : el('div', { className: 'setting' },
           el('span', {}, `${T} key`, el('small', { textContent: shared ? 'Shared with the Model page' : hasKey ? `Saved in ${where()}` : 'Needed for spoken replies' })),
           el('span', { className: 'row-btns' },
@@ -973,6 +987,10 @@
     return [
       group('General', 'What I may do, and when I start.', null,
         toggle('Sound effects', null, state.sound, () => act('sound'), 'sound'),
+        el('div', { className: 'setting' },
+          el('span', { id: 'lbl-assistant-name' }, 'Assistant name', el('small', { textContent: 'The name chosen during setup and used in the panel, prompts and wake messages.' })),
+          el('span', { className: 'px field' }, el('input', { type: 'text', value: state.name ?? '', maxLength: 40, autocomplete: 'off', spellcheck: false, 'aria-label': 'Assistant name',
+            on: { keydown: (e) => { if (e.key === 'Enter') act(`assistantname:${e.target.value}`); } } }))),
         state.notch != null ? group('Where I appear', 'Beside your cursor, or from the top of the screen.', null,
           picks('Where I appear', [['off', 'Beside the cursor'], ['drop', 'Capsule'], ...(state.notchReal ? [['spread', 'Notch']] : [])], state.notch, (x) => act(`notch_${x}`), 'notch',
             { off: 'Everything beside your cursor, as usual.', spread: 'Everything in the notch, widening sideways.', drop: state.notchReal ? 'Everything in a capsule that drops from the notch.' : 'Everything in a capsule at the top of the screen.' })) : null,

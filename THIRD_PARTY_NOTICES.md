@@ -15,6 +15,8 @@ Roamies is licensed under [AGPL-3.0](LICENSE). It builds on the components below
 | [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [ONNX export by istupakov](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) | Windows speech model, downloaded at setup, not bundled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Microsoft Visual C++ runtime (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) | installed beside the Windows helpers, which need it | Microsoft Visual Studio redistributable code terms |
 | [parakeet-rs](https://github.com/altunenes/parakeet-rs) 0.4.3 | runs the speech model in the Windows voice helper | MIT OR Apache-2.0 |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | optional local agent runtime, invoked through its documented JSONL CLI boundary; not copied into this repository | MIT |
+| [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) | optional local TTS service used for streamed voice output and local voice-sample cloning | MIT |
 
 ## Full dependency list
 

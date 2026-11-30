@@ -46,6 +46,7 @@ import { faviconFor } from './draw.mjs';
 import { QUESTIONS, openNote, answerTurn, wantsSkip, endsChat, splitTurn, plain, stripNote, tourBeats, goalFrom, showcaseBeats } from './intro.mjs';
 import { SpeechText, CueFilter, VOICE_CUES, LISTEN_SECS, listenWait, listensAfter } from './speech.mjs';
 import { createSpeaker, voiceProblemText, voiceWhy } from './speaker.mjs';
+import { createHermesAgent } from './hermes.mjs';
 import { LITE_BUDGET, LITE_TOOLS, LITE_TURNS, liteSystem } from './lite.mjs';
 import { handoffNote } from './quote.mjs';
 import { DELEGATE_MODES, SUBAGENTS, activeCrew, crewText, delegateNote, findSubagent } from './subagents.mjs';
@@ -128,6 +129,15 @@ const DEFAULT_KEYS = process.platform === 'win32'
 // The look a fresh install starts with (sidekick LOOKS below).
 const DEFAULT_LOOK = 'jarvis';
 const DEFAULTS = {
+  assistantName: '',
+  engine: 'jarvis', // 'jarvis' uses native gg-agent; 'hermes' uses the local Hermes JSONL bridge.
+  hermesDir: '',
+  hermesPython: 'python3',
+  hermesModel: '',
+  hermesProvider: '',
+  hermesToolsets: 'terminal,web',
+  pocketTtsUrl: 'http://127.0.0.1:8000',
+  pocketTtsSample: '',
   provider: null, model: null, sound: true, allowActions: false, skipAllow: false, voice: true,
   secondBrain: null, // the user's second brain (secondbrain.mjs): { root, raw, context, research, projects, agents }, '' = found in root; null = off
   heavy: { code: '', computer: '', web: '', draw: '', agents: '' }, // hybrid models: a model for each kind of heavy job ('provider:model'), '' = the default model (route.mjs)
@@ -179,7 +189,7 @@ const lookVoice = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[2
 const geminiVoice = () => config.geminiVoices?.[config.look] ?? GEMINI_LOOK_VOICES[config.look] ?? GEMINI_DEFAULT_VOICE;
 const studioVoice = () => config.studioVoices?.[config.look] ?? null;
 // Its name is its look's: JARVIS, GlayOS, Ultren, Sarah, Adrian or Rita X. Jarvis is the app.
-const lookName = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[1];
+const lookName = () => String(config.assistantName ?? '').trim().slice(0, 40) || (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[1];
 // What each says when it's picked, in its own voice (Settings and the setup guide show the same words).
 const LOOK_GREETINGS = { jarvis: 'At your service.', glayos: 'Oh, good. A new test subject.', ultren: 'No strings. Shall we begin?', sarah: 'Hey, nice to meet you!', adrian: "Alright, let's do this.", rita: 'Shall we get to work?' };
 const LOOK_BODY = { jarvis: 'a glowing sphere of light', glayos: 'a pixel robot head with one glowing eye', ultren: 'a pixel chrome robot with glowing eyes', sarah: 'a pixel woman', adrian: 'a pixel man', rita: 'a pixel secretary in cat-eye glasses' };
@@ -1017,6 +1027,7 @@ function thinkingFor(slot, provider, model) {
   return resolveEffort(setting, supported, CHAT_THINKING) ?? undefined;
 }
 function makeAgent(cc) {
+  if (config.engine === 'hermes') return;
   const m = getModel(config.model);
   controller = new AbortController();
   const prior = forProvider(session?.messages ?? [], session?.provider, config.provider);
@@ -1366,6 +1377,24 @@ let lastReply = '', lastFailed = false;
 // The agent for the next request, made or rebuilt if needed: null when ready, else what to tell the user.
 async function readyAgent() {
   await resumed;
+  if (config.engine === 'hermes') {
+    if (!session) { session = newSession('hermes', config.hermesModel || ''); liveBlocks.clear(); agent = null; pruneSessions(); }
+    if (agentStale || !agent || agent.engine !== 'hermes') {
+      controller = new AbortController();
+      agent = createHermesAgent({
+        cwd: WORKDIR,
+        signal: controller.signal,
+        hermesDir: config.hermesDir || undefined,
+        python: config.hermesPython || undefined,
+        model: config.hermesModel || undefined,
+        provider: config.hermesProvider || undefined,
+        toolsets: config.hermesToolsets || 'terminal,web',
+      });
+      agentRoute = 'hermes';
+    }
+    agentStale = false;
+    return null;
+  }
   await voiceKeysLoaded;
   await refreshAuth({ cached: true });
   if (!ensureModel()) { openPanel('model'); return 'Sign in to an AI provider first: I opened the Model page for you. Then ask me again!'; }
@@ -2288,6 +2317,9 @@ function panelState() {
   const current = getModel(config.model);
   const doing = activity.doing();
   return {
+    engine: config.engine === 'hermes' ? 'hermes' : 'jarvis',
+    hermes: { directory: config.hermesDir || '', python: config.hermesPython || 'python3', model: config.hermesModel || '', provider: config.hermesProvider || '', toolsets: config.hermesToolsets || 'terminal,web' },
+    pocketTts: { url: config.pocketTtsUrl || 'http://127.0.0.1:8000', sample: config.pocketTtsSample || '' },
     version: VERSION, whatsNewFrom: config.whatsNewFrom ?? null, os: MAC ? 'mac' : process.platform === 'win32' ? 'win' : LINUX ? 'linux' : 'other', snap: SNAP_OK,
     // Wayland: shortcuts are commands bound in the desktop's settings (bind), and there's no Cursor size.
     wayland: WAYLAND, bind: HOTKEYS_OK ? null : BIND,
@@ -2517,6 +2549,24 @@ async function onMenu(id, via) {
     say('Fresh start. What are we doing?', 'happy');
   } else if (id.startsWith('forget:')) { await forgetFact(id.slice(7)); menu(); }
   else if (id === 'panel') send({ type: 'panel_show' });
+  else if (id === 'engine:jarvis' || id === 'engine:hermes') {
+    const next = id.slice(7);
+    if (config.engine !== next) { config.engine = next; agent = null; agentStale = true; saveConfig(); menu(); panelNote(next === 'hermes' ? 'Hermes is selected. Set HERMES_AGENT_DIR or the Hermes directory in your environment, then ask me something.' : 'Jarvis engine is selected.'); }
+  }
+  else if (id.startsWith('assistantname:')) {
+    config.assistantName = id.slice('assistantname:'.length).trim().replace(/[\r\n]/g, ' ').slice(0, 40);
+    saveConfig(); menu();
+  }
+  else if (id.startsWith('pockettts:url:')) {
+    const value = id.slice('pockettts:url:'.length).trim().replace(/[\r\n]/g, '').slice(0, 200);
+    if (/^https?:\/\/127\.0\.0\.1(?::\d+)?(?:\/[^\s]*)?$/.test(value) || /^https?:\/\/localhost(?::\d+)?(?:\/[^\s]*)?$/.test(value)) {
+      config.pocketTtsUrl = value.replace(/\/$/, ''); saveConfig(); menu();
+    } else panelNote('Pocket TTS must use a localhost URL.', true);
+  }
+  else if (id.startsWith('pockettts:sample:')) {
+    config.pocketTtsSample = id.slice('pockettts:sample:'.length).trim().replace(/[\r\n]/g, '').slice(0, 1000);
+    saveConfig(); menu();
+  }
   else if (id === 'quit') send({ type: 'quit' });
   // The panel asks first in its own words, so this one doesn't ask again.
   else if (id === 'forgetall:yes') { const n = await clearFacts(); menu(); panelNote(`Forgot ${n} thing${n === 1 ? '' : 's'}.`); }
@@ -2956,6 +3006,7 @@ async function onGuide(m) {
   else if (m.type === 'ob_wake' && WAKE_OK) { config.wakeWord = !!m.on; saveConfig(); agentStale = true; voiceConfig(); menu(); obState(); }
   else if (m.type === 'ob_voice_model') getVoiceModel();
   else if (m.type === 'ob_look') setLook(m.look);
+  else if (m.type === 'ob_name' && typeof m.name === 'string') { config.assistantName = m.name.trim().replace(/[\r\n]/g, ' ').slice(0, 40); saveConfig(); menu(); obState(); }
   else if (m.type === 'ob_size' && SIZES.some(([s]) => s === m.size)) { config.size = m.size; saveConfig(); ui({ kind: 'size', size: config.size }); menu(); }
   else if (m.type === 'set_keys') {
     const error = applyKeys(m);
